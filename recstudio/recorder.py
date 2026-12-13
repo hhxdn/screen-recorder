@@ -110,7 +110,7 @@ class SegmentRecorder:
             name = cfg["camera"].get("name") or ""
             if not name:
                 raise RecorderError("请先在左侧选择摄像头设备")
-            args = ["-f", "dshow", "-framerate", str(fps)]
+            args = ["-f", "dshow", "-rtbufsize", "256M", "-framerate", str(fps)]
             if cfg["camera"].get("size"):
                 args += ["-video_size", cfg["camera"]["size"]]
             args += ["-i", "video=%s" % name]
@@ -179,12 +179,14 @@ class SegmentRecorder:
                                    "gain": aud.get("mic_gain", 100)})
         if mode in ("system", "both"):
             sysdev = (aud.get("system") or "").strip()
-            if sysdev:
+            if sysdev or IS_WIN:   # Windows 可以用 default 录默认输出设备
                 if IS_MAC:
                     result.append({"args": ["-f", "avfoundation", "-i", ":%s" % sysdev],
                                    "gain": 100})
                 else:
-                    result.append({"args": ["-f", "wasapi", "-i", sysdev], "gain": 100})
+                    # WASAPI 用设备友好名；没配置时用 default（默认输出设备的回环）
+                    result.append({"args": ["-f", "wasapi", "-i", sysdev or "default"],
+                                   "gain": 100})
         return result
 
     def _encoder_args(self) -> list:
@@ -203,8 +205,7 @@ class SegmentRecorder:
                     "-bufsize", "%dk" % bufsize, "-pix_fmt", "yuv420p", "-g", str(keyint)]
             if IS_MAC:
                 args += ["-realtime", "1", "-allow_sw", "1"]
-            else:
-                args += ["-sc_threshold", "0"]
+            # Windows 的 h264_mf 只认 -g / -b:v，不额外加参数
             return args
         return ["-c:v", "libx264", "-preset", v.get("preset", "veryfast"),
                 "-b:v", "%dk" % bitrate, "-maxrate", "%dk" % maxrate,

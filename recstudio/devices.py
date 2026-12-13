@@ -47,7 +47,7 @@ def list_avfoundation(ffmpeg: str) -> dict:
 
 def list_dshow(ffmpeg: str) -> dict:
     """解析 `-f dshow -list_devices true` 输出，区分 video / audio。"""
-    text = _run(ffmpeg, ["-f", "dshow", "-list_devices", "true", "-i", ""])
+    text = _run(ffmpeg, ["-f", "dshow", "-list_devices", "true", "-i", "dummy"])
     video, audio = [], []
     pat = re.compile(r'"([^"]+)"\s+\((video|audio)\)', re.I)
     for line in text.splitlines():
