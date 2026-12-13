@@ -349,7 +349,8 @@ class SegmentRecorder:
                                          bufsize=1, universal_newlines=True, **kwargs)
         except OSError as exc:
             raise RecorderError("启动 ffmpeg 失败：%s" % exc)
-        self._start_ts = time.time()
+        # 先不记开始时间，等第一帧真正写入时再对齐（ffmpeg 启动预热约 1 秒）
+        self._start_ts = 0.0
         self._paused_accum = 0.0
         self._stdout_thread = threading.Thread(target=self._read_progress, args=(self.proc,), daemon=True)
         self._stderr_thread = threading.Thread(target=self._read_stderr, args=(self.proc,), daemon=True)
@@ -392,7 +393,11 @@ class SegmentRecorder:
                 key, _, val = line.partition("=")
                 try:
                     if key == "out_time_us":
-                        self.progress["time"] = int(val) / 1_000_000
+                        media = int(val) / 1_000_000
+                        self.progress["time"] = media
+                        if not self._start_ts and media > 0:
+                            # 用媒体时长反推起点，保证界面计时与成片时长一致
+                            self._start_ts = time.time() - media
                     elif key == "fps":
                         self.progress["fps"] = float(val)
                     elif key == "total_size":
@@ -516,6 +521,8 @@ class SegmentRecorder:
             self.pause_ranges.append((start_at, start_at + dur))
             self._paused_accum += dur
             self._signal(False)
+        if not self._start_ts:
+            self._start_ts = time.time()
         self._set_state("stopping")
         self._quit_process()
         if not os.path.exists(self.tmp_path) or os.path.getsize(self.tmp_path) < 2048:

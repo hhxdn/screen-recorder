@@ -4,6 +4,8 @@
 
 纯 Python 标准库 + tkinter 自绘深色界面，采集与编码交给 FFmpeg，不依赖任何第三方 Python 包。
 
+![主界面](assets/screenshot-main.png)
+
 ## 功能
 
 - 四种录制来源：全屏 / 固定区域 / 指定应用窗口 / 摄像头

@@ -82,7 +82,7 @@ def defaults() -> dict:
         "ui": {
             "show_overlay": True,      # 录制时显示悬浮窗
             "show_mouse": True,        # 录制鼠标指针
-            "preview": False,          # 空闲时抓帧预览（占 CPU）
+            "preview": True,          # 空闲时抓帧预览（占 CPU）
             "minimize_on_record": False,
             "overlay_pos": None,       # [x, y]，None 表示右上角默认位置
             "window_geometry": "1180x760",

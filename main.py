@@ -50,6 +50,10 @@ def headless_record(seconds: float, mode: str = "screen") -> int:
     rec = recorder.SegmentRecorder(cfg, ffmpeg, emit=lambda k, d=None: None)
     path = rec.start()
     print("录制中 → %s" % path)
+    # 等第一帧写入后再开始计秒，否则 ffmpeg 启动预热的一秒多会被算进录制时长
+    deadline = time.time() + 10
+    while time.time() < deadline and rec.progress.get("time", 0) <= 0:
+        time.sleep(0.1)
     try:
         time.sleep(seconds)
     finally:
