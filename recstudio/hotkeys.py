@@ -16,6 +16,19 @@ from .platform_utils import IS_MAC, IS_WIN
 # ---------------------------------------------------------------------------
 # 键名 → 平台码表
 # ---------------------------------------------------------------------------
+def has_permission() -> bool:
+    """macOS 是否有「辅助功能/输入监控」授权（没有就读不到别处的按键状态）。"""
+    if not IS_MAC:
+        return True
+    try:
+        ax = ctypes.CDLL(
+            "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")
+        ax.AXIsProcessTrusted.restype = ctypes.c_bool
+        return bool(ax.AXIsProcessTrusted())
+    except (OSError, AttributeError):
+        return True
+
+
 _MOD_ALIASES = {
     "cmd": "cmd", "command": "cmd", "meta": "cmd", "super": "cmd", "win": "win",
     "ctrl": "ctrl", "control": "ctrl", "alt": "alt", "option": "alt", "opt": "alt",

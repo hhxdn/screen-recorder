@@ -54,6 +54,10 @@ class MainWindow(tk.Tk):
         self.hotkeys = hotkeys.GlobalHotkeys(on_trigger=lambda n: self.queue.put(("hotkey", n)))
         self._apply_hotkeys()
         self.hotkeys.start()
+        # 快捷键在 macOS 需要「辅助功能/输入监控」授权，没授权时静默失效，这里明确提示一次
+        if platform_utils.IS_MAC and not hotkeys.has_permission():
+            self.after(900, lambda: self._set_message(
+                "全局快捷键未授权：系统设置 → 隐私与安全性 → 辅助功能 / 输入监控"))
 
         self.queue_pump()
         self._tick()
