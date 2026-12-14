@@ -8,6 +8,8 @@
 </p>
 
 <p align="center">
+  <a href="https://gitee.com/hhxdn/screen-recorder"><img alt="gitee" src="https://img.shields.io/badge/Gitee-hhxdn%2Fscreen--recorder-c71d23?style=flat-square"></a>
+  <a href="https://github.com/hhxdn/screen-recorder"><img alt="github" src="https://img.shields.io/badge/GitHub-hhxdn%2Fscreen--recorder-181717?style=flat-square&logo=github"></a>
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-111?style=flat-square">
   <img alt="python" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white">
   <img alt="deps" src="https://img.shields.io/badge/dependencies-ZERO-brightgreen?style=flat-square">
@@ -25,7 +27,11 @@
 你下载、解压、双击 —— 它已经在录了。
 
 ```bash
+# 国内走 Gitee
 git clone https://gitee.com/hhxdn/screen-recorder.git
+# 海外走 GitHub
+# git clone https://github.com/hhxdn/screen-recorder.git
+
 cd screen-recorder && python3 tools/setup_ffmpeg.py && python3 main.py
 ```
 
@@ -111,7 +117,7 @@ macOS 走 `h264_videotoolbox`，Windows 走 `h264_mf`，硬编不可用自动回
 
 ### 路线 A：下载即用（推荐）
 
-到 [Releases](https://gitee.com/hhxdn/screen-recorder/releases) 下载对应系统的压缩包，解压后：
+到 [Gitee Releases](https://gitee.com/hhxdn/screen-recorder/releases) 或 [GitHub Releases](https://github.com/hhxdn/screen-recorder/releases) 下载对应系统的压缩包，解压后：
 
 - **macOS**：双击 `run.command`
 - **Windows**：双击 `run.bat`
@@ -121,7 +127,7 @@ macOS 走 `h264_videotoolbox`，Windows 走 `h264_mf`，硬编不可用自动回
 ### 路线 B：源码跑
 
 ```bash
-git clone https://gitee.com/hhxdn/screen-recorder.git
+git clone https://gitee.com/hhxdn/screen-recorder.git   # 或 GitHub 同名仓库
 cd screen-recorder
 python3 tools/setup_ffmpeg.py    # 自动按系统下载 FFmpeg 到 bin/
 python3 main.py                  # macOS 也可直接双击 run.command
